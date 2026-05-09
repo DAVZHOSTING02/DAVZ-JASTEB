@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet"
+href="style.css">
+
+<title>REGISTER</title>
+</head>
+<body>
+
+<div class="container">
+
+<h2>📝 REGISTER</h2>
+
+<input type="email"
+id="email"
+placeholder="Gmail">
+
+<input type="password"
+id="password"
+placeholder="Password">
+
+<button class="btn"
+onclick="register()">
+REGISTER
+</button>
+
+</div>
+
+<script>
+
+function notif(text,type){
+
+const div=document.createElement('div');
+
+div.className=`notif ${type}`;
+
+div.innerText=text;
+
+document.body.appendChild(div);
+
+setTimeout(()=>{
+div.remove();
+},3000);
+
+}
+
+async function register(){
+
+const email=
+document.getElementById('email').value;
+
+const password=
+document.getElementById('password').value;
+
+const req=await fetch('/register',{
+
+method:'POST',
+
+headers:{
+'Content-Type':'application/json'
+},
+
+body:JSON.stringify({
+email,password
+})
+
+});
+
+const res=await req.json();
+
+if(!res.success){
+
+notif(res.message,'error');
+return;
+
+}
+
+notif('Register berhasil','success');
+
+setTimeout(()=>{
+
+location.href='login.html';
+
+},1000);
+
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIP</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="loading" id="loading">
+<div class="loader"></div>
+<div class="loadingText">DAVZ HOSTING 🚀</div>
+</div>
+
+<div class="container">
+
+<h2>👑 VIP 👑</h2>
+
+<div class="card vip"
+onclick="pilih('190+RESS',20000)">
+20K = 190+RESS
+</div>
+
+<div class="card vip"
+onclick="pilih('500+RESS',50000)">
+50K = 500+RESS
+</div>
+
+<div class="card vip"
+onclick="pilih('1K+RESS',100000)">
+100K = 1K+RESS
+</div>
+
+<input
+type="email"
+id="gmail"
+placeholder="Masukkan Gmail Ress">
+
+<h3 id="info"></h3>
+
+<button class="btn paymentBtn"
+onclick="payment()">
+PAYMENT 💳
+</button>
+
+<button class="btn"
+onclick="beli()">
+BAYAR 💸
+</button>
+
+<button class="btn wa"
+onclick="wa()">
+KIRIM BUKTI 📩
+</button>
+
+<h2 style="margin-top:25px;">
+📦 STATUS ORDER
+</h2>
+
+<div id="history"></div>
+
+</div>
+
+<script>
+
+let paket='';
+let harga=0;
+let notifDone=
+JSON.parse(
+localStorage.getItem(
+'notif_vip'
+) || '[]'
+);
+
+function notif(text,type){
+
+const div=document.createElement('div');
+
+div.className=`notif ${type}`;
+
+div.innerHTML=text;
+
+document.body.appendChild(div);
+
+setTimeout(()=>{
+div.remove();
+},3500);
+
+}
+
+function pilih(r,h){
+
+paket=r;
+harga=h;
+
+document.getElementById(
+'info'
+).innerText=`${r} | Rp.${h}`;
+
+}
+
+async function beli(){
+
+const gmail=
+document.getElementById('gmail').value;
+
+if(!gmail){
+
+notif(
+'❌ Masukkan Gmail',
+'error'
+);
+
+return;
+
+}
+
+if(!paket){
+
+notif(
+'❌ Pilih paket dulu',
+'error'
+);
+
+return;
+
+}
+
+await fetch('/order',{
+
+method:'POST',
+
+headers:{
+'Content-Type':'application/json'
+},
+
+body:JSON.stringify({
+
+buyer:
+localStorage.getItem('email'),
+
+gmail,
+
+layanan:
+`VIP ${paket}`,
+
+harga
+
+})
+
+});
+
+notif(
+'✅ Pesanan berhasil',
+'success'
+);
+
+loadHistory();
+
+}
+
+function payment(){
+
+location.href=
+'https://sites.google.com/view/davzpayment';
+
+}
+
+function wa(){
+
+location.href=
+'https://wa.me/6283861050110';
+
+}
+
+async function loadHistory(){
+
+try{
+
+const req=
+await fetch('/orders');
+
+const data=
+await req.json();
+
+const my=
+data.filter(
+x=>
+x.buyer===
+localStorage.getItem('email')
+);
+
+let html='';
+
+my.reverse().forEach(x=>{
+
+if(
+x.status==="done" &&
+!notifDone.includes(x.id) &&
+x.buyer===
+localStorage.getItem('email')
+)
+
+notifDone.push(x.id);
+localStorage.setItem(
+'notif_vip',
+JSON.stringify(notifDone)
+);
+
+notif(
+'✅ DONE<br>💌 RESS AKAN MASUK 10-15 MENIT',
+'success'
+);
+
+}
+
+html+=`
+
+<div class="orderItem">
+
+<div class="orderTitle">
+📦 STATUS ORDER
+</div>
+
+<div>
+STATUS :
+<span class="${x.status}">
+${x.status.toUpperCase()}
+</span>
+</div>
+
+<div>
+RESS :
+${x.layanan}
+</div>
+
+<div>
+GMAIL :
+${x.gmail}
+</div>
+
+<div>
+HARGA :
+Rp.${x.harga}
+</div>
+
+<div>
+ORDER :
+${x.nomor}
+</div>
+
+<div>
+CODE :
+${x.code}
+</div>
+
+<button
+class="copyBtn"
+onclick="navigator.clipboard.writeText('${x.code}')">
+
+SALIN CODE 📋
+
+</button>
+
+</div>
+
+`;
+
+});
+
+document.getElementById(
+'history'
+).innerHTML=html;
+
+}catch(err){}
+
+}
+
+<script>
+
+window.onload=()=>{
+
+setTimeout(()=>{
+
+document.getElementById(
+'loading'
+).style.display='none';
+
+},1200);
+
+loadHistory();
+
+};
+
+setInterval(async()=>{
+
+try{
+
+await loadHistory();
+
+}catch(err){}
+
+},3000);
+
+</script>
+
+</body>
+</html>

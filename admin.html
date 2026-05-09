@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>ADMIN PANEL</title>
+
+<link rel="stylesheet"
+href="style.css">
+
+<style>
+
+.sidebar{
+
+position:fixed;
+
+top:0;
+left:-220px;
+
+width:220px;
+height:100%;
+
+background:
+rgba(15,23,42,.95);
+
+backdrop-filter:
+blur(12px);
+
+padding:20px;
+
+transition:.3s;
+
+z-index:999;
+
+border-right:
+1px solid
+rgba(255,255,255,.10);
+
+}
+
+.sidebar.active{
+
+left:0;
+
+}
+
+.menuBtn{
+
+position:fixed;
+
+top:15px;
+left:15px;
+
+font-size:28px;
+
+z-index:1000;
+
+background:
+rgba(255,255,255,.08);
+
+width:45px;
+height:45px;
+
+display:flex;
+
+justify-content:center;
+align-items:center;
+
+border-radius:12px;
+
+backdrop-filter:
+blur(10px);
+
+}
+
+.sideItem{
+
+margin-top:20px;
+
+padding:14px;
+
+border-radius:12px;
+
+background:
+rgba(255,255,255,.08);
+
+font-weight:bold;
+
+text-align:center;
+
+}
+
+#codePage{
+
+display:none;
+
+}
+
+input{
+
+margin-top:20px;
+
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="menuBtn"
+onclick="toggleSidebar()">
+☰
+</div>
+
+<div class="sidebar"
+id="sidebar">
+
+<div class="sideItem"
+onclick="showPage('order')">
+
+📦 ORDER
+
+</div>
+
+<div class="sideItem"
+onclick="showPage('code')">
+
+🔑 CODE
+
+</div>
+
+</div>
+
+<div class="container">
+
+<h2>⚙️ ADMIN PANEL ⚙️</h2>
+
+<div id="orderPage">
+
+<div id="orders"></div>
+
+</div>
+
+<div id="codePage">
+
+<input
+type="text"
+id="searchCode"
+placeholder="Masukkan Code">
+
+<button
+class="btn paymentBtn"
+onclick="cekCode()">
+
+CEK CODE 🔍
+
+</button>
+
+<div id="result"></div>
+
+</div>
+
+</div>
+
+<script>
+
+function toggleSidebar(){
+
+document
+.getElementById(
+'sidebar'
+)
+.classList.toggle(
+'active'
+);
+
+}
+
+function showPage(page){
+
+document.getElementById(
+'orderPage'
+).style.display=
+page==='order'
+?
+'block'
+:
+'none';
+
+document.getElementById(
+'codePage'
+).style.display=
+page==='code'
+?
+'block'
+:
+'none';
+
+}
+
+async function loadOrders(){
+
+const req=
+await fetch('/orders');
+
+const data=
+await req.json();
+
+orders.innerHTML='';
+
+data.reverse().forEach(x=>{
+
+orders.innerHTML+=`
+
+<div class="orderItem">
+
+<div class="orderTitle">
+📦 ORDER ${x.nomor}
+</div>
+
+<div>
+👤 BUYER :
+${x.buyer}
+</div>
+
+<div>
+📧 GMAIL :
+${x.gmail}
+</div>
+
+<div>
+🛒 LAYANAN :
+${x.layanan}
+</div>
+
+<div>
+💰 HARGA :
+Rp.${x.harga}
+</div>
+
+<div>
+🔑 CODE :
+${x.code}
+</div>
+
+<div>
+📌 STATUS :
+<span class="${x.status}">
+${x.status.toUpperCase()}
+</span>
+</div>
+
+<div style="margin-top:10px;">
+${x.tanggal}
+</div>
+
+<button
+class="btn wa"
+onclick="ubah(${x.id},'done')">
+
+DONE ✅
+
+</button>
+
+<button
+class="btn"
+onclick="ubah(${x.id},'pending')">
+
+PENDING ⏳
+
+</button>
+
+<button
+class="btn paymentBtn"
+onclick="ubah(${x.id},'cancel')">
+
+CANCEL ❌
+
+</button>
+
+</div>
+
+`;
+
+});
+
+}
+
+async function ubah(id,status){
+
+await fetch('/update-status',{
+
+method:'POST',
+
+headers:{
+'Content-Type':
+'application/json'
+},
+
+body:JSON.stringify({
+id,status
+})
+
+});
+
+loadOrders();
+
+}
+
+async function cekCode(){
+
+const code=
+document.getElementById(
+'searchCode'
+).value;
+
+const req=
+await fetch('/orders');
+
+const data=
+await req.json();
+
+const cari=
+data.find(
+x=>x.code===code
+);
+
+if(!cari){
+
+result.innerHTML=`
+
+<div class="notif error"
+style="position:relative;
+left:auto;
+top:auto;
+transform:none;">
+
+❌ INVALID CODE
+
+</div>
+
+`;
+
+return;
+
+}
+
+result.innerHTML=`
+
+<div class="orderItem">
+
+<div>
+📅 TANGGAL :
+${cari.tanggal}
+</div>
+
+<div>
+📧 GMAIL :
+${cari.gmail}
+</div>
+
+<div>
+🛒 LAYANAN :
+${cari.layanan}
+</div>
+
+<div>
+💰 HARGA :
+Rp.${cari.harga}
+</div>
+
+<div>
+📌 STATUS :
+<span class="${cari.status}">
+${cari.status.toUpperCase()}
+</span>
+</div>
+
+</div>
+
+`;
+
+}
+
+loadOrders();
+
+let lastOrders='';
+
+setInterval(async()=>{
+
+try{
+
+const req=
+await fetch('/orders');
+
+const data=
+await req.json();
+
+const now=
+JSON.stringify(data);
+
+if(now!==lastOrders){
+
+lastOrders=now;
+
+loadOrders();
+
+}
+
+}catch(e){}
+
+},3000);
+
+</script>
+
+</body>
+</html>

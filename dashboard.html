@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet"
+href="style.css">
+
+<title>DASHBOARD</title>
+</head>
+<body>
+
+<div class="container">
+
+<h2>✨ MENU ✨</h2>
+
+<div class="card"
+onclick="go('jasteb.html')">
+💌 JASTEB
+</div>
+
+<div class="card vip"
+onclick="go('vip.html')">
+👑 VIP
+</div>
+
+<div class="card full"
+onclick="go('panel.html')">
+🖥️ PANEL
+</div>
+
+<button class="btn"
+onclick="logout()">
+LOGOUT
+</button>
+
+</div>
+
+<script>
+
+function go(x){
+
+location.href=x;
+
+}
+
+function logout(){
+
+localStorage.clear();
+
+location.href='login.html';
+
+}
+
+</script>
+
+</body>
+</html>

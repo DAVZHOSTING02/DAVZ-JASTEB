@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet"
+href="style.css">
+
+<title>LOGIN</title>
+</head>
+<body>
+
+<div class="container">
+
+<h2>🔐 LOGIN</h2>
+
+<input type="email"
+id="email"
+placeholder="Gmail">
+
+<input type="password"
+id="password"
+placeholder="Password">
+
+<button class="btn"
+onclick="login()">
+LOGIN
+</button>
+
+<button class="btn"
+onclick="location.href='register.html'">
+REGISTER
+</button>
+
+</div>
+
+<script>
+
+function notif(text,type){
+
+const div=document.createElement('div');
+
+div.className=`notif ${type}`;
+
+div.innerText=text;
+
+document.body.appendChild(div);
+
+setTimeout(()=>{
+div.remove();
+},3000);
+
+}
+
+async function login(){
+
+const email=
+document.getElementById('email').value;
+
+const password=
+document.getElementById('password').value;
+
+const req=await fetch('/login',{
+
+method:'POST',
+
+headers:{
+'Content-Type':'application/json'
+},
+
+body:JSON.stringify({
+email,password
+})
+
+});
+
+const res=await req.json();
+
+if(!res.success){
+
+notif(res.message,'error');
+return;
+
+}
+
+localStorage.setItem(
+'email',
+email
+);
+
+notif('Login berhasil','success');
+
+setTimeout(()=>{
+
+location.href='dashboard.html';
+
+},1000);
+
+}
+
+</script>
+
+</body>
+</html>
